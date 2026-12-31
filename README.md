@@ -3,7 +3,7 @@
 A minimal web panel to spawn Minecraft AFK bots.
 
 ## Features
-- Server IP + port input
+- Single IP field (`host` or `host:port`, port defaults to 25565)
 - Version auto-detect (or set manually)
 - Auto-generated bot usernames
 - Configurable number of bots
@@ -28,3 +28,9 @@ Then open http://localhost:3000
 ## Notes
 - "Version: auto" lets mineflayer negotiate the protocol version with the server automatically.
 - Increase "Join delay" if the server rate-limits fast reconnects/joins.
+
+## If bots show "error" or "kicked" and never join
+The exact message is now shown under each bot in the panel. Most common causes:
+- **Server is in "online mode"** (requires a real, authenticated Microsoft account to join). This panel connects bots in offline mode, so it only works on **offline-mode / cracked servers**. There is no way around this without real Microsoft accounts per bot.
+- **Wrong IP/port** — check the address and that the server is actually online.
+- **Server unreachable from Railway's network** — some hosts block certain outbound regions/ports.

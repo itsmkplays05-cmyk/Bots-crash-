@@ -21,13 +21,10 @@
       <h2>Server</h2>
       <div class="field">
         <label for="ip">Server IP</label>
-        <input id="ip" type="text" placeholder="play.example.net" autocomplete="off" />
+        <input id="ip" type="text" placeholder="play.example.net:25565" autocomplete="off" />
+        <span class="hint">IP and port together, e.g. play.example.net:25565 (port optional, defaults to 25565)</span>
       </div>
       <div class="row">
-        <div class="field">
-          <label for="port">Port</label>
-          <input id="port" type="number" placeholder="25565" autocomplete="off" />
-        </div>
         <div class="field">
           <label for="version">Version</label>
           <input id="version" type="text" value="auto" autocomplete="off" />

@@ -1,7 +1,6 @@
 const el = (id) => document.getElementById(id);
 
 const ipInput = el('ip');
-const portInput = el('port');
 const versionInput = el('version');
 const countInput = el('count');
 const delayInput = el('delay');
@@ -20,10 +19,19 @@ function renderBots(bots) {
   }
   botList.innerHTML = bots.map(b => `
     <div class="bot-row">
-      <span class="bot-name">${b.name}</span>
-      <span class="bot-status status-${b.status}">${b.status}</span>
+      <div class="bot-row-top">
+        <span class="bot-name">${b.name}</span>
+        <span class="bot-status status-${b.status}">${b.status}</span>
+      </div>
+      ${b.error ? `<div class="bot-error">${escapeHtml(b.error)}</div>` : ''}
     </div>
   `).join('');
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
 }
 
 function connectWS() {
@@ -51,8 +59,9 @@ async function refreshStatus() {
     const data = await res.json();
     renderBots(data.bots || []);
     if (data.config) {
-      ipInput.value = data.config.ip || '';
-      portInput.value = data.config.port || '';
+      ipInput.value = data.config.port && data.config.port !== 25565
+        ? `${data.config.ip}:${data.config.port}`
+        : (data.config.ip || '');
       versionInput.value = data.config.version || 'auto';
       countInput.value = data.config.count || 1;
       delayInput.value = data.config.delay ?? 2;
@@ -65,7 +74,6 @@ startBtn.addEventListener('click', async () => {
   formError.textContent = '';
   const payload = {
     ip: ipInput.value.trim(),
-    port: portInput.value.trim() || 25565,
     version: versionInput.value.trim() || 'auto',
     count: countInput.value.trim() || 1,
     delay: delayInput.value.trim() || 0

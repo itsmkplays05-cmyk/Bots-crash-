@@ -65,15 +65,31 @@ function spawnBot(name, config) {
       broadcast();
     });
 
+    bot.once('login', () => {
+      entry.status = 'connecting';
+      broadcast();
+    });
+
     bot.on('kicked', (reason) => {
       entry.status = 'kicked';
-      entry.error = typeof reason === 'string' ? reason : JSON.stringify(reason);
+      let text = typeof reason === 'string' ? reason : JSON.stringify(reason);
+      try {
+        const parsed = typeof reason === 'string' ? JSON.parse(reason) : reason;
+        if (parsed && parsed.text) text = parsed.text;
+        else if (parsed && parsed.extra) text = parsed.extra.map(e => e.text || '').join('');
+      } catch (e) { /* keep raw text */ }
+      entry.error = text;
       broadcast();
     });
 
     bot.on('error', (err) => {
       entry.status = 'error';
-      entry.error = err.message || String(err);
+      const code = err && err.code;
+      if (code === 'ENOTFOUND') entry.error = 'Server address not found. Check the IP.';
+      else if (code === 'ECONNREFUSED') entry.error = 'Connection refused. Check the IP/port and that the server is online.';
+      else if (code === 'ETIMEDOUT' || code === 'ECONNRESET') entry.error = 'Connection timed out/reset. Server may be unreachable from this host.';
+      else if (err && /partial payload/i.test(err.message || '')) entry.error = 'Server did not respond like a Minecraft server (wrong port, or server is offline).';
+      else entry.error = (err && err.message) || String(err);
       broadcast();
     });
 
@@ -134,13 +150,32 @@ function stopSession() {
 }
 
 // ---- API ----
+function parseHostPort(raw) {
+  const trimmed = (raw || '').trim();
+  // supports "host", "host:port"
+  const lastColon = trimmed.lastIndexOf(':');
+  if (lastColon === -1) {
+    return { host: trimmed, port: 25565 };
+  }
+  const host = trimmed.slice(0, lastColon);
+  const portPart = trimmed.slice(lastColon + 1);
+  const port = parseInt(portPart, 10);
+  if (!host || isNaN(port)) {
+    return { host: trimmed, port: 25565 };
+  }
+  return { host, port };
+}
+
 app.post('/api/start', (req, res) => {
-  const { ip, port, version, count, delay } = req.body || {};
+  const { ip, version, count, delay } = req.body || {};
 
   if (!ip || typeof ip !== 'string') {
     return res.status(400).json({ error: 'Server IP is required.' });
   }
-  const parsedPort = parseInt(port, 10) || 25565;
+  const { host, port: parsedPort } = parseHostPort(ip);
+  if (!host) {
+    return res.status(400).json({ error: 'Could not read the server IP.' });
+  }
   const parsedCount = parseInt(count, 10);
   const parsedDelay = parseFloat(delay);
 
@@ -152,7 +187,7 @@ app.post('/api/start', (req, res) => {
   }
 
   startSession({
-    ip,
+    ip: host,
     port: parsedPort,
     version: version && version !== 'auto' ? version : 'auto',
     count: parsedCount,

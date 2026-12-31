@@ -190,13 +190,23 @@ input:focus {
 }
 
 .bot-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
   background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 10px 12px;
+}
+
+.bot-row-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.bot-error {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--danger);
+  word-break: break-word;
 }
 
 .bot-name {
