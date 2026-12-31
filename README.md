@@ -1,36 +1,17 @@
-# AFK Bot Panel
+# Its Bot Panel v5.0
+Made by Mayank Keer. Runs on Node.js (JavaScript), not Python. Node 18+ (22 recommended).
 
-A minimal web panel to spawn Minecraft AFK bots.
+## Start
+`npm install && npm start` (panel: http://localhost:3000), or `bash install.sh`, or the Dockerfile (Railway / Docker). Logo: `logo.png`.
 
-## Features
-- Single IP field (`host` or `host:port`, port defaults to 25565)
-- Version auto-detect (or set manually)
-- Auto-generated bot usernames
-- Configurable number of bots
-- Bots join one at a time with a configurable delay between joins
-- Live status (connecting / online / kicked / error / disconnected)
-- No proxy support, no hardcoded bot limits
+## Settings
+ONE file, `config.json`, controls all three bots and the panel: server, usernames (ITS_GG_01/02/03), shifts, login, skin, movement, Discord.
 
-## Run locally
-```
-npm install
-npm start
-```
-Then open http://localhost:3000
+## Login (AuthMe etc.)
+Answered automatically: chat commands (/register password password, /login password), 1.21.6+ login dialogs (text fields + button), anvil-style password windows, and `guiLogin` (items / PIN / slots) for inventory menus. `password` empty = a different stable password per bot.
 
-## Deploy on Railway
-1. Push this folder to a GitHub repo.
-2. In Railway: New Project → Deploy from GitHub repo.
-3. Railway auto-detects Node.js and runs `npm start`.
-4. Railway sets `PORT` automatically — the app already reads `process.env.PORT`.
-5. Open the generated Railway URL — works on phone and desktop.
+## Skin
+`skin.url` is applied ONCE per bot after its first join (`/skin url ...`). Each bot has a Skin button in the controls panel and in the control center (logo menu).
 
-## Notes
-- "Version: auto" lets mineflayer negotiate the protocol version with the server automatically.
-- Increase "Join delay" if the server rate-limits fast reconnects/joins.
-
-## If bots show "error" or "kicked" and never join
-The exact message is now shown under each bot in the panel. Most common causes:
-- **Server is in "online mode"** (requires a real, authenticated Microsoft account to join). This panel connects bots in offline mode, so it only works on **offline-mode / cracked servers**. There is no way around this without real Microsoft accounts per bot.
-- **Wrong IP/port** — check the address and that the server is actually online.
-- **Server unreachable from Railway's network** — some hosts block certain outbound regions/ports.
+## Panel
+Logo = control center (join all together, leave all, shifts, per-bot enable / reconnect / skin, game mode for all). Bell = Discord console. Controls: movement on/off, keys, Survival / Creative / Spectator / Adventure, Skin. Console: text = chat, /cmd = Minecraft command, !help = panel commands.
