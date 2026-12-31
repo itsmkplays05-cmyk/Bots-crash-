@@ -1,0 +1,17 @@
+{
+  "name": "afk-bot-panel",
+  "version": "1.0.0",
+  "description": "Minecraft AFK bot panel - board IP + version auto-detect + auto-named bots",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "mineflayer": "^4.25.0",
+    "ws": "^8.18.0"
+  }
+}
